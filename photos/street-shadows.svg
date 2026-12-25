@@ -1,0 +1,16 @@
+<svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="alley" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5e6d3"/>
+      <stop offset="100%" stop-color="#d6c2aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#alley)"/>
+  <polygon points="0,0 440,140 440,800 0,800" fill="#3a332c"/>
+  <polygon points="1200,0 760,140 760,800 1200,800" fill="#54493f"/>
+  <polygon points="440,560 760,560 1050,800 150,800" fill="#9c8974"/>
+  <polygon points="440,140 760,140 760,560 440,560" fill="#f7ede2"/>
+  <polygon points="0,340 440,460 1200,680 1200,800 0,800" fill="#1f1a16" opacity="0.22"/>
+  <circle cx="600" cy="485" r="22" fill="#2c2621"/>
+  <path d="M578 555 Q600 505 622 555 Z" fill="#2c2621"/>
+</svg>

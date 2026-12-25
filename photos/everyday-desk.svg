@@ -1,0 +1,13 @@
+<svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="800" fill="#eceae4"/>
+  <rect x="0" y="540" width="1200" height="260" fill="#d5cfc4"/>
+  <rect x="260" y="210" width="680" height="360" rx="20" fill="#1e242b"/>
+  <rect x="285" y="235" width="630" height="310" rx="10" fill="#2c3540"/>
+  <rect x="330" y="280" width="240" height="16" rx="8" fill="#94a3b8" opacity="0.6"/>
+  <rect x="330" y="318" width="380" height="14" rx="7" fill="#64748b" opacity="0.55"/>
+  <rect x="330" y="352" width="310" height="14" rx="7" fill="#64748b" opacity="0.45"/>
+  <rect x="330" y="405" width="150" height="16" rx="8" fill="#d97706" opacity="0.75"/>
+  <polygon points="220,570 980,570 1030,615 170,615" fill="#9ca3af"/>
+  <circle cx="1040" cy="480" r="68" fill="#4d7c0f" opacity="0.72"/>
+  <rect x="1005" y="510" width="70" height="90" rx="10" fill="#a8764c"/>
+</svg>

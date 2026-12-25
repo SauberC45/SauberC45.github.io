@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Website</title>
+  <meta name="description" content="Personal website showcasing photography, interests, and notes." />
+
+  <!-- Editorial typography (gracefully falls back to system fonts offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Prevent theme flash on load -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem("site-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = saved || (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Home">
+        <span class="brand-badge" id="brand-initials">YN</span>
+        <span class="brand-name" id="brand-name">Your Name</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#photos" class="nav-link">Photos</a>
+        <a href="#interests" class="nav-link">Interests</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="Toggle color theme"
+          title="Switch light / dark mode"
+        >
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+
+        <a href="#contact" class="btn btn-secondary btn-sm desktop-only">Say Hello</a>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="icon-btn mobile-only"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav" class="mobile-nav" hidden aria-label="Mobile navigation">
+      <a href="#photos" class="mobile-nav-link">Photos</a>
+      <a href="#interests" class="mobile-nav-link">Interests</a>
+      <a href="#about" class="mobile-nav-link">About</a>
+      <a href="#contact" class="mobile-nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. Hero Section -->
+    <section id="top" class="section hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" id="hero-eyebrow"></p>
+          <h1 class="hero-title" id="hero-headline"></h1>
+          <p class="hero-intro" id="hero-intro"></p>
+          <div class="hero-actions">
+            <a id="hero-primary-cta" href="#photos" class="btn btn-primary">Explore Photos</a>
+            <a id="hero-secondary-cta" href="#interests" class="btn btn-outline">My Interests</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <button
+            type="button"
+            id="hero-featured-btn"
+            class="featured-frame"
+            aria-label="View featured photograph"
+          >
+            <div class="featured-image-wrap">
+              <img id="hero-featured-img" src="" alt="" />
+              <div class="featured-caption">
+                <div>
+                  <span class="featured-label">Featured</span>
+                  <strong id="hero-featured-title"></strong>
+                </div>
+                <span id="hero-featured-meta" class="featured-meta"></span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Photo Showcase Section -->
+    <section id="photos" class="section">
+      <div class="container">
+        <div class="section-header section-header-row">
+          <div>
+            <p class="eyebrow">Gallery</p>
+            <h2 class="section-title">Photo Showcase</h2>
+            <p class="section-subtitle">
+              Select any photograph to view it full-size with notes and camera details.
+            </p>
+          </div>
+
+          <div class="layout-switch" role="group" aria-label="Gallery layout">
+            <button type="button" class="layout-btn is-active" data-layout="grid">Grid</button>
+            <button type="button" class="layout-btn" data-layout="editorial">Asymmetric</button>
+          </div>
+        </div>
+
+        <div id="filter-bar" class="filter-bar" role="tablist" aria-label="Photo categories"></div>
+
+        <div id="photo-grid" class="photo-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. Interests Section -->
+    <section id="interests" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Curiosities</p>
+          <h2 class="section-title">Interests &amp; Passions</h2>
+          <p class="section-subtitle">
+            The creative pursuits, hobbies, and ideas I keep coming back to.
+          </p>
+        </div>
+
+        <div id="interests-grid" class="interests-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. About & Currently Section -->
+    <section id="about" class="section">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <p class="eyebrow">About Me</p>
+          <h2 class="section-title" id="about-heading"></h2>
+          <div id="about-paragraphs" class="prose"></div>
+        </div>
+
+        <aside class="currently-card" aria-label="Currently snapshot">
+          <div class="currently-header">
+            <h3>Currently</h3>
+            <span id="currently-updated" class="muted-small"></span>
+          </div>
+          <dl id="currently-list" class="currently-list"></dl>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Contact & Footer -->
+  <footer id="contact" class="site-footer">
+    <div class="container">
+      <div class="footer-cta">
+        <div>
+          <p class="eyebrow">Contact</p>
+          <h2 class="footer-title" id="contact-heading"></h2>
+          <p class="footer-subtext" id="contact-subtext"></p>
+        </div>
+        <div id="contact-links" class="contact-links"></div>
+      </div>
+
+      <div class="footer-bottom">
+        <span id="footer-copyright"></span>
+        <a href="#top" class="back-to-top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div
+    id="lightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    hidden
+  >
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-media">
+        <img id="lightbox-img" src="" alt="" />
+        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close lightbox">
+          ✕
+        </button>
+      </div>
+      <div class="lightbox-body">
+        <div class="lightbox-info">
+          <div class="lightbox-tags">
+            <span id="lightbox-category" class="pill"></span>
+            <span id="lightbox-date" class="muted-small"></span>
+          </div>
+          <h3 id="lightbox-title" class="lightbox-title"></h3>
+          <p id="lightbox-caption" class="lightbox-caption"></p>
+          <p id="lightbox-meta" class="lightbox-meta"></p>
+        </div>
+
+        <div class="lightbox-controls">
+          <span id="lightbox-counter" class="muted-small"></span>
+          <div class="lightbox-nav-btns">
+            <button type="button" id="lightbox-prev" class="btn btn-outline btn-sm">← Prev</button>
+            <button type="button" id="lightbox-next" class="btn btn-outline btn-sm">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

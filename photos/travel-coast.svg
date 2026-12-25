@@ -1,0 +1,20 @@
+<svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f3f58"/>
+      <stop offset="48%" stop-color="#c97b63"/>
+      <stop offset="100%" stop-color="#f4cfa8"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#172033"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="790" cy="340" r="82" fill="#fff5e4" opacity="0.92"/>
+  <path d="M0 490 Q300 410 640 480 T1200 445 L1200 560 L0 560 Z" fill="#253447" opacity="0.55"/>
+  <rect y="520" width="1200" height="280" fill="url(#sea)"/>
+  <ellipse cx="790" cy="585" rx="145" ry="10" fill="#f7d6b5" opacity="0.42"/>
+  <ellipse cx="790" cy="628" rx="95" ry="7" fill="#f7d6b5" opacity="0.30"/>
+  <ellipse cx="790" cy="665" rx="55" ry="5" fill="#f7d6b5" opacity="0.22"/>
+</svg>
