@@ -1,47 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Website</title>
-  <meta name="description" content="Personal website showcasing photography, interests, and notes." />
+  <title>Herman — Visual Archive &amp; Atelier</title>
+  <meta
+    name="description"
+    content="Herman's personal website & uncompressed photography archive — automotive coachwork, street atmosphere, and creative projects."
+  />
 
-  <!-- Editorial typography (gracefully falls back to system fonts offline) -->
+  <!-- Open Graph / Social Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Herman — Visual Archive & Atelier" />
+  <meta
+    property="og:description"
+    content="Uncompressed automotive & street photography captured on Nikon Z 6, plus personal interests and creative projects."
+  />
+  <meta property="og:image" content="photos/Z6I_0586.JPG" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Minimalist Inline SVG Favicon (Obsidian & Champagne Gold) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0c'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23d8b878' stroke-width='1.5' stroke-opacity='0.65'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5f3ef' font-family='Georgia,serif' font-size='32' font-weight='400'%3EH%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Editorial Display, Clean Sans & Instrument Mono Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
   <link rel="stylesheet" href="styles.css" />
 
-  <!-- Prevent theme flash on load -->
+  <!-- Apply saved theme immediately (defaults to dark obsidian gallery) -->
   <script>
     (function () {
-      const saved = localStorage.getItem("site-theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const theme = saved || (prefersDark ? "dark" : "light");
-      document.documentElement.setAttribute("data-theme", theme);
+      const saved = localStorage.getItem("herman-site-theme");
+      document.documentElement.setAttribute("data-theme", saved || "dark");
     })();
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#archive">Skip to archive</a>
 
-  <!-- Sticky Header -->
-  <header class="site-header">
+  <!-- Top Scroll Progress Hairline -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Subtle Photographic Film Grain Overlay (never touches photo pixels) -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Floating Editorial Navigation -->
+  <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Home">
-        <span class="brand-badge" id="brand-initials">YN</span>
-        <span class="brand-name" id="brand-name">Your Name</span>
+      <a href="#top" class="brand" aria-label="Herman — Home">
+        <span class="brand-monogram" id="brand-initials">H</span>
+        <span class="brand-wordmark" id="brand-wordmark">HERMAN</span>
       </a>
 
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <a href="#photos" class="nav-link">Photos</a>
-        <a href="#interests" class="nav-link">Interests</a>
-        <a href="#about" class="nav-link">About</a>
-        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#archive" class="nav-link"><span class="nav-num">01</span> Archive</a>
+        <a href="#interests" class="nav-link"><span class="nav-num">02</span> Interests</a>
+        <a href="#about" class="nav-link"><span class="nav-num">03</span> Atelier</a>
+        <a href="#contact" class="nav-link"><span class="nav-num">04</span> Contact</a>
       </nav>
 
       <div class="header-actions">
@@ -49,14 +73,14 @@
           type="button"
           id="theme-toggle"
           class="icon-btn"
-          aria-label="Toggle color theme"
-          title="Switch light / dark mode"
+          aria-label="Toggle dark and light gallery mode"
+          title="Switch Obsidian / Ivory gallery mode"
         >
           <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
           <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
         </button>
 
-        <a href="#contact" class="btn btn-secondary btn-sm desktop-only">Say Hello</a>
+        <a href="#contact" class="btn-pill btn-pill-ghost desktop-only">Connect</a>
 
         <button
           type="button"
@@ -64,171 +88,246 @@
           class="icon-btn mobile-only"
           aria-expanded="false"
           aria-controls="mobile-nav"
-          aria-label="Toggle navigation menu"
+          aria-label="Open menu"
         >
-          <span aria-hidden="true">☰</span>
+          <span class="menu-bars" aria-hidden="true"></span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Navigation Drawer -->
     <nav id="mobile-nav" class="mobile-nav" hidden aria-label="Mobile navigation">
-      <a href="#photos" class="mobile-nav-link">Photos</a>
-      <a href="#interests" class="mobile-nav-link">Interests</a>
-      <a href="#about" class="mobile-nav-link">About</a>
-      <a href="#contact" class="mobile-nav-link">Contact</a>
+      <a href="#archive" class="mobile-nav-link"><span>01</span> Archive</a>
+      <a href="#interests" class="mobile-nav-link"><span>02</span> Interests</a>
+      <a href="#about" class="mobile-nav-link"><span>03</span> Atelier</a>
+      <a href="#contact" class="mobile-nav-link"><span>04</span> Contact</a>
     </nav>
   </header>
 
-  <main id="main-content">
-    <!-- 1. Hero Section -->
-    <section id="top" class="section hero-section">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow" id="hero-eyebrow"></p>
-          <h1 class="hero-title" id="hero-headline"></h1>
+  <main>
+    <!-- Full-Bleed Cinematic Photography Hero -->
+    <section id="top" class="hero">
+      <div class="hero-stage" id="hero-stage" aria-hidden="true"></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <!-- Viewfinder Corner Reticles -->
+      <div class="reticle reticle-tl" aria-hidden="true"></div>
+      <div class="reticle reticle-tr" aria-hidden="true"></div>
+      <div class="reticle reticle-bl" aria-hidden="true"></div>
+      <div class="reticle reticle-br" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-main">
+          <p class="mono-eyebrow hero-eyebrow" id="hero-eyebrow"></p>
+          <h1 class="hero-title">
+            <span id="hero-line-1"></span><br />
+            <em id="hero-line-italic"></em>
+          </h1>
           <p class="hero-intro" id="hero-intro"></p>
-          <div class="hero-actions">
-            <a id="hero-primary-cta" href="#photos" class="btn btn-primary">Explore Photos</a>
-            <a id="hero-secondary-cta" href="#interests" class="btn btn-outline">My Interests</a>
+
+          <div class="hero-cta-row">
+            <a href="#archive" id="hero-primary-cta" class="btn-pill btn-pill-gold">Enter Archive</a>
+            <a href="#interests" id="hero-secondary-cta" class="btn-pill btn-pill-glass">Explore Interests</a>
           </div>
         </div>
 
-        <div class="hero-visual">
-          <button
-            type="button"
-            id="hero-featured-btn"
-            class="featured-frame"
-            aria-label="View featured photograph"
-          >
-            <div class="featured-image-wrap">
-              <img id="hero-featured-img" src="" alt="" />
-              <div class="featured-caption">
-                <div>
-                  <span class="featured-label">Featured</span>
-                  <strong id="hero-featured-title"></strong>
-                </div>
-                <span id="hero-featured-meta" class="featured-meta"></span>
-              </div>
+        <!-- Live Nikon Z 6 Frame Telemetry & Reel Switcher -->
+        <div class="hero-telemetry">
+          <div class="telemetry-top">
+            <span class="telemetry-live-dot" aria-hidden="true"></span>
+            <span class="mono-label" id="hero-slide-index">PLATE 01 / 04</span>
+            <button
+              type="button"
+              id="hero-inspect-btn"
+              class="telemetry-inspect"
+              title="Open this uncompressed photograph in fullscreen lightbox"
+            >
+              Inspect Original ↗
+            </button>
+          </div>
+
+          <div class="telemetry-title-row">
+            <div>
+              <h2 class="telemetry-title" id="hero-slide-title"></h2>
+              <p class="telemetry-specs" id="hero-slide-specs"></p>
             </div>
-          </button>
+
+            <div class="telemetry-arrows">
+              <button type="button" id="hero-prev" class="mini-circle-btn" aria-label="Previous hero photo">←</button>
+              <button type="button" id="hero-next" class="mini-circle-btn" aria-label="Next hero photo">→</button>
+            </div>
+          </div>
+
+          <div class="telemetry-bars" id="hero-slide-bars" role="tablist" aria-label="Featured photographs"></div>
         </div>
       </div>
+
+      <a href="#archive" class="scroll-cue" aria-label="Scroll down to photography archive">
+        <span class="mono-label">SCROLL</span>
+        <span class="scroll-line"></span>
+      </a>
     </section>
 
-    <!-- 2. Photo Showcase Section -->
-    <section id="photos" class="section">
+    <!-- Understated Editorial Marquee Strip -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track"></div>
+    </div>
+
+    <!-- 01. Museum Photography Archive -->
+    <section id="archive" class="section archive-section">
       <div class="container">
-        <div class="section-header section-header-row">
-          <div>
-            <p class="eyebrow">Gallery</p>
-            <h2 class="section-title">Photo Showcase</h2>
+        <div class="section-head reveal">
+          <div class="section-head-left">
+            <p class="mono-eyebrow">01 — Photography Archive</p>
+            <h2 class="section-title">Selected <em>Plates</em></h2>
             <p class="section-subtitle">
-              Select any photograph to view it full-size with notes and camera details.
+              Presented straight from the original Nikon Z 6 files with zero extra compression. Click any plate for fullscreen viewing &amp; 1:1 pixel inspection.
             </p>
           </div>
 
-          <div class="layout-switch" role="group" aria-label="Gallery layout">
-            <button type="button" class="layout-btn is-active" data-layout="grid">Grid</button>
-            <button type="button" class="layout-btn" data-layout="editorial">Asymmetric</button>
+          <div class="archive-controls">
+            <div class="segmented" role="group" aria-label="Gallery view mode">
+              <button type="button" class="seg-btn is-active" data-view="exhibition">Exhibition</button>
+              <button type="button" class="seg-btn" data-view="contact">Contact Sheet</button>
+            </div>
           </div>
         </div>
 
-        <div id="filter-bar" class="filter-bar" role="tablist" aria-label="Photo categories"></div>
+        <div class="filter-strip reveal" id="filter-bar" role="tablist" aria-label="Filter photographs by category"></div>
 
-        <div id="photo-grid" class="photo-grid"></div>
+        <div id="photo-gallery" class="gallery-grid view-exhibition"></div>
       </div>
     </section>
 
-    <!-- 3. Interests Section -->
-    <section id="interests" class="section section-tinted">
+    <!-- 02. Interests & Passions -->
+    <section id="interests" class="section section-elevated">
       <div class="container">
-        <div class="section-header">
-          <p class="eyebrow">Curiosities</p>
-          <h2 class="section-title">Interests &amp; Passions</h2>
-          <p class="section-subtitle">
-            The creative pursuits, hobbies, and ideas I keep coming back to.
-          </p>
+        <div class="section-head reveal">
+          <div class="section-head-left">
+            <p class="mono-eyebrow">02 — Curiosities &amp; Pursuits</p>
+            <h2 class="section-title">Interests &amp; <em>Craft</em></h2>
+            <p class="section-subtitle">
+              The machines, creative tools, and midnight detours that shape how I see and build.
+            </p>
+          </div>
         </div>
 
         <div id="interests-grid" class="interests-grid"></div>
       </div>
     </section>
 
-    <!-- 4. About & Currently Section -->
+    <!-- 03. About & Studio Dossier -->
     <section id="about" class="section">
-      <div class="container about-grid">
-        <div class="about-copy">
-          <p class="eyebrow">About Me</p>
+      <div class="container about-layout">
+        <div class="about-narrative reveal">
+          <p class="mono-eyebrow" id="about-eyebrow"></p>
           <h2 class="section-title" id="about-heading"></h2>
-          <div id="about-paragraphs" class="prose"></div>
+          <div id="about-paragraphs" class="editorial-prose"></div>
         </div>
 
-        <aside class="currently-card" aria-label="Currently snapshot">
-          <div class="currently-header">
-            <h3>Currently</h3>
-            <span id="currently-updated" class="muted-small"></span>
+        <aside class="dossier-card reveal" aria-label="Studio dossier">
+          <div class="dossier-head">
+            <h3 id="dossier-title">Studio Dossier</h3>
+            <span class="mono-label" id="dossier-stamp"></span>
           </div>
-          <dl id="currently-list" class="currently-list"></dl>
+          <dl class="dossier-list" id="dossier-list"></dl>
         </aside>
       </div>
     </section>
   </main>
 
-  <!-- 5. Contact & Footer -->
+  <!-- 04. Architectural Footer & Contact -->
   <footer id="contact" class="site-footer">
     <div class="container">
-      <div class="footer-cta">
+      <div class="footer-hero reveal">
         <div>
-          <p class="eyebrow">Contact</p>
-          <h2 class="footer-title" id="contact-heading"></h2>
+          <p class="mono-eyebrow" id="contact-eyebrow"></p>
+          <h2 class="footer-headline" id="contact-heading"></h2>
           <p class="footer-subtext" id="contact-subtext"></p>
         </div>
-        <div id="contact-links" class="contact-links"></div>
+
+        <div class="contact-actions" id="contact-links"></div>
       </div>
 
-      <div class="footer-bottom">
+      <div class="footer-colophon">
         <span id="footer-copyright"></span>
-        <a href="#top" class="back-to-top">Back to top ↑</a>
+        <span class="mono-label footer-fidelity">ZERO-COMPRESSION ARCHIVE</span>
+        <a href="#top" class="back-top">Back to top ↑</a>
       </div>
     </div>
   </footer>
 
-  <!-- Lightbox Modal -->
+  <!-- Fullscreen Uncompressed Cinema Lightbox with 1:1 Pixel Inspection -->
   <div
     id="lightbox"
     class="lightbox"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="lightbox-title"
+    aria-labelledby="lb-title"
     hidden
   >
-    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
-    <div class="lightbox-dialog">
-      <div class="lightbox-media">
-        <img id="lightbox-img" src="" alt="" />
-        <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close lightbox">
-          ✕
-        </button>
-      </div>
-      <div class="lightbox-body">
-        <div class="lightbox-info">
-          <div class="lightbox-tags">
-            <span id="lightbox-category" class="pill"></span>
-            <span id="lightbox-date" class="muted-small"></span>
-          </div>
-          <h3 id="lightbox-title" class="lightbox-title"></h3>
-          <p id="lightbox-caption" class="lightbox-caption"></p>
-          <p id="lightbox-meta" class="lightbox-meta"></p>
+    <div class="lb-backdrop" id="lb-backdrop"></div>
+
+    <div class="lb-shell">
+      <!-- Top Bar -->
+      <div class="lb-topbar">
+        <div class="lb-topbar-left">
+          <span class="mono-label" id="lb-plate">PLATE 01</span>
+          <span class="lb-sep">·</span>
+          <span class="mono-label" id="lb-counter">1 / 5</span>
         </div>
 
-        <div class="lightbox-controls">
-          <span id="lightbox-counter" class="muted-small"></span>
-          <div class="lightbox-nav-btns">
-            <button type="button" id="lightbox-prev" class="btn btn-outline btn-sm">← Prev</button>
-            <button type="button" id="lightbox-next" class="btn btn-outline btn-sm">Next →</button>
-          </div>
+        <div class="lb-topbar-actions">
+          <button
+            type="button"
+            id="lb-zoom-btn"
+            class="lb-action-btn"
+            title="Toggle 1:1 native pixel inspection (Shortcut: Z)"
+          >
+            Inspect 1:1
+          </button>
+          <a
+            id="lb-raw-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lb-action-btn"
+            title="Open untouched original JPEG in a new tab"
+          >
+            Open Raw ↗
+          </a>
+          <button
+            type="button"
+            id="lb-close"
+            class="lb-close-btn"
+            aria-label="Close lightbox (Shortcut: Escape)"
+          >
+            ✕
+          </button>
         </div>
+      </div>
+
+      <!-- Photo Stage -->
+      <div class="lb-stage" id="lb-stage">
+        <button type="button" id="lb-prev" class="lb-side-nav lb-side-prev" aria-label="Previous photo">←</button>
+
+        <div class="lb-viewport" id="lb-viewport">
+          <img id="lb-img" src="" alt="" draggable="false" />
+        </div>
+
+        <button type="button" id="lb-next" class="lb-side-nav lb-side-next" aria-label="Next photo">→</button>
+      </div>
+
+      <!-- Bottom Archival Metadata Bar -->
+      <div class="lb-meta-bar">
+        <div class="lb-meta-main">
+          <div class="lb-title-line">
+            <h3 id="lb-title" class="lb-title"></h3>
+            <span id="lb-category" class="lb-cat-pill"></span>
+          </div>
+          <p id="lb-caption" class="lb-caption"></p>
+        </div>
+
+        <div class="lb-exif-grid" id="lb-exif-grid"></div>
       </div>
     </div>
   </div>

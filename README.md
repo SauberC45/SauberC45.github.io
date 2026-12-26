@@ -1,66 +1,30 @@
-# Personal Website
+# Herman — Visual Archive & Atelier
 
-A clean editorial personal website with a filterable photo gallery (with lightbox), an interests showcase, an About & "Currently" section, and light/dark mode — built with plain HTML, CSS, and JavaScript so it works with zero build steps.
+Personal website and uncompressed Nikon Z 6 photography archive hosted on GitHub Pages at **https://sauberc45.github.io/**.
+
+## Highlights
+
+- **Zero extra compression:** Every `.JPG` in `photos/` is served completely untouched at its original resolution, with native EXIF orientation preserved (`image-orientation: from-image`).
+- **Full-bleed cinematic hero:** Crossfading showcase of featured car photography with live Nikon Z 6 EXIF telemetry.
+- **Museum Exhibition & Contact Sheet views:** Filterable gallery (`Car Photography`, `Street`) with asymmetric exhibition layout and uniform contact sheet toggle.
+- **1:1 Pixel-Inspection Lightbox:** Click any photograph to view fullscreen, toggle `Inspect 1:1` (or press `Z`) to pan across native-resolution detail, or open the untouched raw JPEG in a new tab.
+- **Obsidian Dark / Archival Ivory Light mode:** Dark gallery default with a one-click theme toggle.
 
 ## Project Structure
 
-- `index.html` — Page layout and structure
-- `styles.css` — Clean editorial styling + light/dark mode themes
-- `data.js` — **Edit this file** to customize your name, bio, interests, links, and photos
-- `app.js` — Interactive gallery filtering, grid/asymmetric toggle, lightbox, and theme switch
-- `photos/` — Folder where you drop your own photographs (currently holds sample placeholder SVGs)
+- `index.html` — Page layout, Open Graph preview tags, and SVG monogram favicon
+- `styles.css` — Editorial typography, obsidian/ivory themes, asymmetric gallery grid, and cinema lightbox
+- `data.js` — **Single config file** for all photos, EXIF specs, interests, Studio Dossier, and contact links
+- `app.js` — Hero reel, gallery filtering/views, 1:1 zoom lightbox, spotlight cards, and scroll reveals
+- `photos/` — Original uncompressed Nikon Z 6 `.JPG` files
 
----
+## Adding More Uncompressed Photos Later
 
-## How to Preview Locally
-
-Double-click `index.html` to open it in your browser, or run a quick local server from this folder:
-
-```powershell
-python -m http.server 8000
-```
-
-Then visit `http://localhost:8000`.
-
----
-
-## How to Edit Your Website Later
-
-Almost everything lives in **`data.js`**:
-
-1. **Change your name, bio, "Currently" card, and links:** Open `data.js` and edit the `brand`, `hero`, `about`, and `contact` sections.
-2. **Add your own photos:**
-   - Copy your `.jpg`, `.png`, or `.webp` images into the `photos/` folder.
-   - Add or update an entry in the `photos` array inside `data.js` (e.g., `src: "photos/my-trip.jpg"`).
-   - Pick one of your categories: `"Travel"`, `"Street"`, `"Everyday / Lifestyle"`, or `"Portraits"` (or add new categories to `photoCategories`).
-3. **Update your interests:** Edit or add cards inside the `interests` array in `data.js`.
-
----
-
-## How to Upload to GitHub & Publish Free with GitHub Pages
-
-1. **Create a new repository** on [github.com/new](https://github.com/new) (for example, `personal-website` or `<your-username>.github.io`). Leave it empty (don't initialize with a README).
-2. Open PowerShell in this folder and run:
-
+1. Copy your original `.JPG` / `.PNG` / `.WEBP` file into `photos/`.
+2. Add an entry to the `photos` array in `data.js` (and add new categories to `photoCategories` if desired).
+3. Push to GitHub:
    ```powershell
-   git init
    git add .
-   git commit -m "Initial personal website"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-   git push -u origin main
+   git commit -m "Add new photographs"
+   git push
    ```
-
-3. **Turn on GitHub Pages:**
-   - Open your repository on GitHub and click **Settings → Pages**.
-   - Under **Build and deployment → Source**, choose **Deploy from a branch**.
-   - Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
-   - In 1–2 minutes, GitHub will show your live website URL at the top of the Pages settings.
-
-Whenever you edit `data.js` or add new photos later, just push the update:
-
-```powershell
-git add .
-git commit -m "Add new photos"
-git push
-```

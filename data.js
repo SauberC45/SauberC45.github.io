@@ -1,207 +1,229 @@
 /**
  * ============================================================================
- * PERSONAL WEBSITE CONTENT CONFIGURATION
+ * HERMAN — PERSONAL WEBSITE & PHOTOGRAPHY ARCHIVE CONFIG
  * ============================================================================
- * Edit this file to customize your website! No HTML or CSS changes required.
+ * Edit this file to customize your bio, interests, links, and photos.
  *
- * Quick tips:
- * - Replace placeholder text (like "Your Name") with your own details.
- * - Drop your own .jpg, .png, or .webp photos into the `photos/` folder,
- *   then update the `src` paths below (e.g., "photos/tokyo-sunset.jpg").
- * - Add or remove items in `photos`, `interests`, or `currently` anytime.
+ * Adding new uncompressed photos later:
+ * 1. Drop your original .JPG / .PNG / .WEBP file into the `photos/` folder.
+ * 2. Add a new object to the `photos` array below pointing `src` to it.
+ * 3. Use any category from `photoCategories` (or add a new one there).
  */
 
 window.SITE_DATA = {
-  // 1. Identity & Navigation
+  // 1. Identity & Branding
   brand: {
-    initials: "YN",
-    name: "Your Name",
-    roleTag: "Personal Space · Photography & Curiosities",
-    footerNote: "All photographs & notes reserved.",
+    initials: "H",
+    name: "Herman",
+    wordmark: "HERMAN",
+    tagline: "Visual Archive · Automotive & Street Photography",
+    location: "Hong Kong",
+    footerNote: "Uncompressed photographic archive. All rights reserved.",
   },
 
-  // 2. Hero Section
+  // 2. Full-Bleed Editorial Hero
   hero: {
-    headline: "Capturing moments, building ideas, and exploring along the way.",
+    eyebrow: "Selected Works · Nikon Z 6 Archive",
+    headlineLine1: "Light, Lacquer",
+    headlineItalic: "& Quiet Moments.",
     intro:
-      "Hi, I'm Your Name. Welcome to my personal corner of the web — a curated space for my favorite photographs, creative tech experiments, and travel notes.",
-    primaryCta: { label: "Explore Photos", href: "#photos" },
-    secondaryCta: { label: "My Interests", href: "#interests" },
-    featuredPhotoId: "travel-coast", // Matches an `id` from the `photos` list below
+      "I'm Herman — a photographer and builder documenting timeless coachwork, sculpted emblems, and atmospheric city streets in uncompromised full resolution.",
+    primaryCta: { label: "Enter Archive", href: "#archive" },
+    secondaryCta: { label: "Explore Interests", href: "#interests" },
+    // Slides cycled in the cinematic hero backdrop (matching IDs in `photos`)
+    featuredIds: ["ferrari-cavallino", "porsche-911", "fairlady-z-rear", "fairlady-z-front"],
   },
 
-  // 3. Photo Gallery Categories (must match `category` values in `photos`)
-  photoCategories: ["Travel", "Street", "Everyday / Lifestyle", "Portraits"],
+  // 3. Marquee Ticker Items
+  marquee: [
+    "NIKON Z 6",
+    "CAR PHOTOGRAPHY",
+    "UNCOMPRESSED ORIGINALS",
+    "STUTTGART · MARANELLO · YOKOHAMA",
+    "HONG KONG STREETS",
+    "LIGHT & REFLECTION",
+  ],
 
-  // 4. Photo Showcase Items
-  // Drop your real images into `photos/` and update `src`, `title`, `location`, `meta`, and `caption`.
+  // 4. Gallery Categories (Displayed in filter tabs alongside "All")
+  // Tip: You can add "Travel", "Everyday / Lifestyle", or "Portraits" here anytime!
+  photoCategories: ["Car Photography", "Street"],
+
+  // 5. Photographs (100% Original Uncompressed Files)
   photos: [
     {
-      id: "travel-coast",
-      title: "Golden Hour Coast",
-      category: "Travel",
-      location: "Coastal Overlook",
-      date: "Oct 2026",
-      meta: "35mm · f/2.8 · 1/500s · ISO 100",
+      id: "ferrari-cavallino",
+      plate: "01",
+      title: "Grigio & Cavallino",
+      subtitle: "Ferrari Rear Deck Study",
+      category: "Car Photography",
+      location: "Hong Kong",
+      date: "Dec 20, 2026",
+      camera: "Nikon Z 6",
+      focal: "70mm",
+      aperture: "ƒ/4",
+      shutter: "1/50s",
+      iso: "ISO 125",
+      resolution: "1920 × 1080",
       caption:
-        "Caught the last warm light reflecting off the water right before dusk settled in.",
-      src: "photos/travel-coast.svg",
-      aspect: "landscape", // "landscape" or "portrait"
-    },
-    {
-      id: "street-rain",
-      title: "Rainy Evening Crosswalk",
-      category: "Street",
-      location: "Downtown District",
-      date: "Nov 2026",
-      meta: "50mm · f/1.8 · 1/125s · ISO 1600",
-      caption:
-        "Wet pavement turns ordinary traffic lights into reflections after a sudden shower.",
-      src: "photos/street-rain.svg",
+        "City towers melt across metallic Grigio lacquer as the chrome Prancing Horse catches the late-afternoon glare.",
+      src: "photos/Z6I_0586.JPG",
       aspect: "landscape",
+      featuredSpan: "wide",
     },
     {
-      id: "portrait-window",
-      title: "Soft Window Light",
-      category: "Portraits",
-      location: "Studio Corner",
-      date: "Sep 2026",
-      meta: "85mm · f/2.0 · 1/250s · ISO 200",
+      id: "mody-road-eve",
+      plate: "02",
+      title: "Electric Winter Canopy",
+      subtitle: "Christmas Eve on Mody Road",
+      category: "Street",
+      location: "Tsim Sha Tsui, Hong Kong",
+      date: "Dec 24, 2026",
+      camera: "Nikon Z 6",
+      focal: "24mm",
+      aperture: "ƒ/4",
+      shutter: "1/100s",
+      iso: "ISO 250",
+      resolution: "4024 × 6048 · 24.3 MP",
       caption:
-        "Natural north-facing window light makes for the calmest, most honest portraits.",
-      src: "photos/portrait-window.svg",
+        "Suspended cobalt snowflakes drifting above a cascade of warm gold lights along Mody Road on Christmas Eve.",
+      src: "photos/Z6I_0645.JPG",
       aspect: "portrait",
+      featuredSpan: "tall",
     },
     {
-      id: "everyday-coffee",
-      title: "Morning Pour-Over",
-      category: "Everyday / Lifestyle",
-      location: "Home Kitchen",
-      date: "Dec 2026",
-      meta: "35mm · f/2.0 · 1/200s · ISO 400",
+      id: "porsche-911",
+      plate: "03",
+      title: "Stuttgart Study in White",
+      subtitle: "Classic Porsche 911 Nose & Crest",
+      category: "Car Photography",
+      location: "Hong Kong",
+      date: "Dec 20, 2026",
+      camera: "Nikon Z 6",
+      focal: "70mm",
+      aperture: "ƒ/8",
+      shutter: "1/100s",
+      iso: "ISO 200",
+      resolution: "1920 × 1080",
       caption:
-        "Slow Sunday mornings start with sunlight across the table and a fresh cup of coffee.",
-      src: "photos/everyday-coffee.svg",
+        "Pure air-cooled geometry — a gleaming chrome headlamp ring, crisp white bonnet, and the unmistakable Stuttgart crest.",
+      src: "photos/Z6I_0463.JPG",
       aspect: "landscape",
+      featuredSpan: "standard",
     },
     {
-      id: "travel-rooftops",
-      title: "Old Town Rooftops",
-      category: "Travel",
-      location: "Afternoon Walk",
-      date: "Aug 2026",
-      meta: "50mm · f/5.6 · 1/800s · ISO 100",
+      id: "fairlady-z-rear",
+      plate: "04",
+      title: "Fairlady Z Script",
+      subtitle: "S30 Rear Quarter & Taillamp",
+      category: "Car Photography",
+      location: "Hong Kong",
+      date: "Dec 20, 2026",
+      camera: "Nikon Z 6",
+      focal: "37mm",
+      aperture: "ƒ/4",
+      shutter: "1/100s",
+      iso: "ISO 220",
+      resolution: "1920 × 1080",
       caption:
-        "Warm terracotta tiles and quiet alleys discovered by taking a random side street.",
-      src: "photos/travel-rooftops.svg",
+        "Cursive chrome typography, gunmetal contours, and faceted crimson glass framed along a bold diagonal line.",
+      src: "photos/Z6I_0525.JPG",
       aspect: "landscape",
+      featuredSpan: "standard",
     },
     {
-      id: "street-shadows",
-      title: "Late Afternoon Shadows",
-      category: "Street",
-      location: "Historic Quarter",
-      date: "Jul 2026",
-      meta: "28mm · f/4.0 · 1/1000s · ISO 100",
+      id: "fairlady-z-front",
+      plate: "05",
+      title: "Two Plus Two",
+      subtitle: "Fairlady Z Grille & Headlamp",
+      category: "Car Photography",
+      location: "Hong Kong",
+      date: "Dec 20, 2026",
+      camera: "Nikon Z 6",
+      focal: "70mm",
+      aperture: "ƒ/4",
+      shutter: "1/50s",
+      iso: "ISO 180",
+      resolution: "1920 × 1080",
       caption:
-        "Waiting a few minutes for a lone silhouette to step right into the pocket of light.",
-      src: "photos/street-shadows.svg",
+        "Burnt-orange 2/2 badging tucked behind darkened mesh, glass headlamp coves, and a whisper of classic red in the distance.",
+      src: "photos/Z6I_0520.JPG",
       aspect: "landscape",
-    },
-    {
-      id: "everyday-desk",
-      title: "Desk Setup & Notes",
-      category: "Everyday / Lifestyle",
-      location: "Workspace",
-      date: "Nov 2026",
-      meta: "35mm · f/2.8 · 1/160s · ISO 640",
-      caption:
-        "Where most of my weekend side projects, edits, and half-baked ideas take shape.",
-      src: "photos/everyday-desk.svg",
-      aspect: "landscape",
-    },
-    {
-      id: "portrait-golden",
-      title: "Backlit Silhouette",
-      category: "Portraits",
-      location: "Hilltop Lookout",
-      date: "Oct 2026",
-      meta: "50mm · f/2.2 · 1/640s · ISO 100",
-      caption:
-        "Shooting straight into the sunset for a clean rim light and warm atmospheric haze.",
-      src: "photos/portrait-golden.svg",
-      aspect: "landscape",
+      featuredSpan: "full",
     },
   ],
 
-  // 5. Interests & Passions
+  // 6. Interests & Passions
   interests: [
     {
-      icon: "📷",
-      title: "Photography",
+      index: "01",
+      title: "Car Photography & Automotive Culture",
       summary:
-        "Chasing natural light, candid street scenes, and quiet portraits — mostly on slow weekend walks and trips.",
+        "Drawn to timeless coachwork, sculpted badges, motorsport heritage, and how natural light traces curves in metallic paint.",
       details:
-        "I love documenting everyday atmosphere rather than staged moments. Lately I've been focusing on minimalist framing, color consistency, and printing favorite shots.",
-      tags: ["Street & Travel", "Natural Light", "Color Grading"],
+        "Instead of stepping back for a standard catalog angle, I love getting close to the craft — chrome headlamp bezels, cursive rear scripts, and reflections that tell you where a car lives.",
+      tags: ["Classic Coachwork", "Motorsport", "Detail Studies", "Nikon Z 6"],
       highlights: [
-        "Favorite focal length: 35mm",
-        "Goal: Print a small yearly photo zine",
+        "Focus: Air-cooled icons, Japanese legends, & Italian GTs",
+        "Approach: Tight framing, zero artificial compression, honest light",
       ],
     },
     {
-      icon: "💻",
+      index: "02",
       title: "Tech & Creative Projects",
       summary:
-        "Building small web tools, tinkering with design, and experimenting with new software ideas just for the fun of it.",
+        "Designing refined digital spaces, tinkering with software, and blending visual sensibility with clean engineering.",
       details:
-        "I enjoy the intersection of clean design and practical code — crafting lightweight websites, automating little routines, and learning by shipping small prototypes.",
-      tags: ["Web Design", "Side Projects", "Creative Coding"],
+        "I appreciate tools and websites that feel intentional — fast, tactile, uncluttered, and built with the same attention to detail as a well-engineered machine.",
+      tags: ["Web Craft", "Interface Design", "Creative Tech", "Side Projects"],
       highlights: [
-        "Current build: This personal website",
-        "Always collecting clean UI inspiration",
+        "Current build: Curating this bespoke photographic archive",
+        "Obsessed with typography, subtle motion, and raw image fidelity",
       ],
     },
     {
-      icon: "✈️",
+      index: "03",
       title: "Travel & Exploring",
       summary:
-        "Wandering new neighborhoods on foot, discovering local cafés, and keeping field notes from memorable places.",
+        "Wandering city streets from golden hour into midnight, discovering scenic drives, and documenting places with character.",
       details:
-        "Whether it's a long-haul trip or a Saturday detour across town, I like traveling unhurried — camera in hand, no rigid itinerary, and plenty of room for surprises.",
-      tags: ["City Walks", "Local Cafés", "Field Notes"],
+        "The best shots rarely happen on a strict schedule. Carrying a camera through unfamiliar alleys, harbor fronts, and weekend meets always turns up something unexpected.",
+      tags: ["Night Streets", "Coastal Drives", "Urban Walks", "Field Notes"],
       highlights: [
-        "Best travel habit: Early morning walks before crowds",
-        "Always hunting for scenic viewpoints",
+        "Favorite hours: Late golden hour & neon-lit evenings",
+        "Always chasing atmosphere over postcards",
       ],
     },
   ],
 
-  // 6. About & "Currently" Snapshot
+  // 7. About & Atelier Dossier
   about: {
-    heading: "A little bit about who I am",
+    eyebrow: "03 — The Atelier",
+    heading: "Built with patience, framed with intent.",
     paragraphs: [
-      "I'm a curious builder and hobbyist photographer who likes keeping things simple and intentional. This site is my personal archive — part photo gallery, part journal of the interests that keep me inspired.",
-      "Feel free to browse the gallery, check out what I'm into right now, or reach out if we share any hobbies. Everything here is a living work in progress.",
+      "I'm Herman — a hobbyist photographer and creative technologist drawn to automotive design, crisp optics, and atmospheric street light. Every photograph in this archive is presented without extra compression so textures, paint flake, and shadows stay exactly as captured.",
+      "This site serves as both a living gallery and a quiet journal of my interests. As I shoot new rolls and build new projects, they'll find a home right here.",
     ],
-    currentlyUpdated: "Dec 2026",
-    currently: [
-      { label: "Based in", value: "Your City" },
-      { label: "Shooting with", value: "35mm / Phone Camera" },
-      { label: "Building", value: "Personal Site & Photo Log" },
-      { label: "Next trip", value: "Somewhere coastal" },
+    dossierTitle: "Studio Dossier",
+    dossierStamp: "REV · DEC 2026",
+    dossier: [
+      { label: "Photographer", value: "Herman" },
+      { label: "Based in", value: "Hong Kong" },
+      { label: "Camera Body", value: "Nikon Z 6" },
+      { label: "Optics", value: "24–70mm ƒ/4" },
+      { label: "Subjects", value: "Cars · Night Streets" },
+      { label: "Fidelity", value: "Original Uncompressed JPG" },
     ],
   },
 
-  // 7. Contact & Social Links
-  // Replace the `href` values with your real email and profile URLs!
+  // 8. Contact & Social Links
   contact: {
-    heading: "Want to connect?",
+    eyebrow: "04 — Correspondence",
+    heading: "Let's talk cars, cameras, or ideas.",
     subtext:
-      "Always happy to chat about photography, creative projects, travel recommendations, or just say hi.",
-    email: "hello@example.com",
+      "Always glad to connect with fellow enthusiasts, photographers, and builders.",
+    email: "hello@example.com", // Replace with your email anytime
     socials: [
-      { label: "GitHub", href: "https://github.com/your-username" },
+      { label: "GitHub", href: "https://github.com/SauberC45" },
       { label: "Instagram", href: "https://instagram.com/your-username" },
       { label: "X / Twitter", href: "https://x.com/your-username" },
     ],
