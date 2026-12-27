@@ -1,22 +1,24 @@
 (function () {
   const data = window.SITE_DATA;
-  if (!data) {
-    console.error("SITE_DATA missing. Ensure data.js is loaded before app.js.");
-    return;
-  }
+  if (!data) return;
 
   const $ = (id) => document.getElementById(id);
+  const photosById = new Map(data.photos.map((p) => [p.id, p]));
 
   const state = {
     category: "All",
-    view: "exhibition", // "exhibition" | "contact"
+    view: "exhibition",
     heroIdx: 0,
-    heroSlides: [],
+    heroSlides: (data.hero.featuredIds || [])
+      .map((id) => photosById.get(id))
+      .filter(Boolean),
     heroTimer: null,
-    filteredPhotos: [...data.photos],
+    userPaused: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    hoverPaused: false,
     lbList: [...data.photos],
     lbIndex: -1,
     lbZoomed: false,
+    lbTriggerEl: null,
   };
 
   function escapeHtml(str) {
@@ -29,271 +31,305 @@
   }
 
   // =========================================================================
-  // 1. Identity & Hero Reel
+  // 1. Safe Storage & Accessible Theme Toggle
   // =========================================================================
-  function initHero() {
-    document.title = `${data.brand.name} — Visual Archive & Atelier`;
-    $("brand-initials").textContent = data.brand.initials;
-    $("brand-wordmark").textContent = data.brand.wordmark;
-
-    $("hero-eyebrow").textContent = data.hero.eyebrow;
-    $("hero-line-1").textContent = data.hero.headlineLine1;
-    $("hero-line-italic").textContent = data.hero.headlineItalic;
-    $("hero-intro").textContent = data.hero.intro;
-
-    const pCta = $("hero-primary-cta");
-    pCta.textContent = data.hero.primaryCta.label;
-    pCta.href = data.hero.primaryCta.href;
-
-    const sCta = $("hero-secondary-cta");
-    sCta.textContent = data.hero.secondaryCta.label;
-    sCta.href = data.hero.secondaryCta.href;
-
-    state.heroSlides = (data.hero.featuredIds || [])
-      .map((id) => data.photos.find((p) => p.id === id))
-      .filter(Boolean);
-
-    if (!state.heroSlides.length) {
-      state.heroSlides = data.photos.slice(0, 4);
+  function getStoredTheme() {
+    try {
+      return localStorage.getItem("herman-site-theme");
+    } catch {
+      return null;
     }
+  }
 
-    const stage = $("hero-stage");
-    stage.innerHTML = state.heroSlides
-      .map(
-        (photo, idx) => `
-          <div class="hero-slide ${idx === 0 ? "is-active" : ""}" data-slide="${idx}">
-            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.title)}" decoding="async" />
-          </div>
-        `
-      )
-      .join("");
+  function saveTheme(theme) {
+    try {
+      localStorage.setItem("herman-site-theme", theme);
+    } catch {
+      // Storage unavailable (private browsing / restricted storage)
+    }
+  }
 
-    const bars = $("hero-slide-bars");
-    bars.style.gridTemplateColumns = `repeat(${state.heroSlides.length}, 1fr)`;
-    bars.innerHTML = state.heroSlides
-      .map(
-        (photo, idx) => `
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${idx === 0}"
-            aria-label="Show featured photo: ${escapeHtml(photo.title)}"
-            class="slide-bar-btn ${idx === 0 ? "is-active" : ""}"
-            data-slide="${idx}"
-          >
-            <span class="slide-bar-track"><span class="slide-bar-fill"></span></span>
-          </button>
-        `
-      )
-      .join("");
+  function syncThemeButton() {
+    const btn = $("theme-toggle");
+    if (!btn) return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    btn.setAttribute("aria-pressed", String(isLight));
+    btn.setAttribute(
+      "aria-label",
+      isLight ? "Switch to Obsidian dark gallery theme" : "Switch to Ivory light gallery theme"
+    );
+  }
 
-    bars.querySelectorAll(".slide-bar-btn").forEach((btn) => {
+  function initTheme() {
+    const btn = $("theme-toggle");
+    syncThemeButton();
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      saveTheme(next);
+      syncThemeButton();
+    });
+
+    // Follow OS theme changes if the user hasn't manually picked a theme
+    const mql = window.matchMedia("(prefers-color-scheme: light)");
+    if (mql.addEventListener) {
+      mql.addEventListener("change", (e) => {
+        if (getStoredTheme()) return;
+        document.documentElement.setAttribute("data-theme", e.matches ? "light" : "dark");
+        syncThemeButton();
+      });
+    }
+  }
+
+  // =========================================================================
+  // 2. Hero Carousel with Pause Control, Hover/Focus Pause & Visibility Stop
+  // =========================================================================
+  function setHeroSlide(index) {
+    if (!state.heroSlides.length) return;
+    state.heroIdx = index;
+
+    document.querySelectorAll(".hero-slide").forEach((el, idx) => {
+      const active = idx === index;
+      el.classList.toggle("is-active", active);
+      // Ensure lazy-loaded slide image starts loading once selected
+      if (active) {
+        const img = el.querySelector("img");
+        if (img && img.loading === "lazy") img.loading = "eager";
+      }
+    });
+
+    document.querySelectorAll(".slide-bar-btn").forEach((btn, idx) => {
+      const active = idx === index;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    const p = state.heroSlides[index];
+    if (!p) return;
+    const cur = String(index + 1).padStart(2, "0");
+    const tot = String(state.heroSlides.length).padStart(2, "0");
+    $("hero-slide-index").textContent = `FRAME ${cur} / ${tot} · ${p.category.toUpperCase()}`;
+    $("hero-slide-title").textContent = p.title;
+    $("hero-slide-specs").textContent = `${p.camera} · ${p.focal} · ${p.aperture} · ${p.shutter} · ${p.iso}`;
+    $("hero-inspect-btn").href = p.src;
+  }
+
+  function syncAutoplayUI() {
+    const toggle = $("hero-autoplay-toggle");
+    const telemetry = $("hero-telemetry");
+    const effectivelyPaused = state.userPaused || state.hoverPaused;
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", String(state.userPaused));
+      toggle.setAttribute(
+        "aria-label",
+        state.userPaused ? "Resume featured slideshow" : "Pause featured slideshow"
+      );
+      toggle.textContent = state.userPaused ? "▶" : "❚❚";
+    }
+    if (telemetry) {
+      telemetry.classList.toggle("is-paused", effectivelyPaused);
+    }
+  }
+
+  function startHeroTimer() {
+    clearInterval(state.heroTimer);
+    state.heroTimer = null;
+    if (state.userPaused || state.hoverPaused || document.hidden) return;
+    state.heroTimer = setInterval(() => {
+      if ($("lightbox").open || document.hidden) return;
+      setHeroSlide((state.heroIdx + 1) % state.heroSlides.length);
+    }, 6500);
+  }
+
+  function initHero() {
+    if (!state.heroSlides.length) return;
+
+    document.querySelectorAll(".slide-bar-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         setHeroSlide(Number(btn.getAttribute("data-slide")));
-        restartHeroAutoplay();
+        startHeroTimer();
       });
     });
 
     $("hero-prev").addEventListener("click", () => {
       setHeroSlide((state.heroIdx - 1 + state.heroSlides.length) % state.heroSlides.length);
-      restartHeroAutoplay();
+      startHeroTimer();
     });
 
     $("hero-next").addEventListener("click", () => {
       setHeroSlide((state.heroIdx + 1) % state.heroSlides.length);
-      restartHeroAutoplay();
+      startHeroTimer();
     });
 
-    $("hero-inspect-btn").addEventListener("click", () => {
-      const activePhoto = state.heroSlides[state.heroIdx];
-      const idxInAll = data.photos.findIndex((p) => p.id === activePhoto.id);
-      openLightbox(data.photos, idxInAll >= 0 ? idxInAll : 0);
+    $("hero-autoplay-toggle").addEventListener("click", () => {
+      state.userPaused = !state.userPaused;
+      syncAutoplayUI();
+      startHeroTimer();
     });
 
-    updateHeroTelemetry();
-    restartHeroAutoplay();
-  }
-
-  function setHeroSlide(index) {
-    state.heroIdx = index;
-    document.querySelectorAll(".hero-slide").forEach((el, idx) => {
-      el.classList.toggle("is-active", idx === index);
+    $("hero-inspect-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      const active = state.heroSlides[state.heroIdx];
+      const idx = data.photos.findIndex((p) => p.id === active.id);
+      openLightbox(data.photos, idx >= 0 ? idx : 0, $("hero-inspect-btn"));
     });
-    document.querySelectorAll(".slide-bar-btn").forEach((btn, idx) => {
-      btn.classList.toggle("is-active", idx === index);
-      btn.setAttribute("aria-selected", String(idx === index));
+
+    // Pause autoplay on hover or keyboard focus inside the hero controls
+    const telemetry = $("hero-telemetry");
+    telemetry.addEventListener("mouseenter", () => {
+      state.hoverPaused = true;
+      syncAutoplayUI();
+      startHeroTimer();
     });
-    updateHeroTelemetry();
-  }
+    telemetry.addEventListener("mouseleave", () => {
+      state.hoverPaused = false;
+      syncAutoplayUI();
+      startHeroTimer();
+    });
+    telemetry.addEventListener("focusin", () => {
+      state.hoverPaused = true;
+      syncAutoplayUI();
+      startHeroTimer();
+    });
+    telemetry.addEventListener("focusout", (e) => {
+      if (!telemetry.contains(e.relatedTarget)) {
+        state.hoverPaused = false;
+        syncAutoplayUI();
+        startHeroTimer();
+      }
+    });
 
-  function updateHeroTelemetry() {
-    const p = state.heroSlides[state.heroIdx];
-    if (!p) return;
-    const cur = String(state.heroIdx + 1).padStart(2, "0");
-    const tot = String(state.heroSlides.length).padStart(2, "0");
-    $("hero-slide-index").textContent = `FRAME ${cur} / ${tot} · ${p.category}`;
-    $("hero-slide-title").textContent = p.title;
-    $("hero-slide-specs").textContent = `${p.camera} · ${p.focal} · ${p.aperture} · ${p.shutter} · ${p.iso}`;
-  }
+    // Stop timer when tab is hidden
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearInterval(state.heroTimer);
+        state.heroTimer = null;
+      } else {
+        startHeroTimer();
+      }
+    });
 
-  function restartHeroAutoplay() {
-    clearInterval(state.heroTimer);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    state.heroTimer = setInterval(() => {
-      if (!$("lightbox").hidden) return;
-      setHeroSlide((state.heroIdx + 1) % state.heroSlides.length);
-    }, 6500);
+    setHeroSlide(0);
+    syncAutoplayUI();
+    startHeroTimer();
   }
 
   // =========================================================================
-  // 2. Marquee Ticker
+  // 3. Progressive Gallery Filtering & View Switch (Preserves Button Focus!)
   // =========================================================================
-  function initMarquee() {
-    const items = data.marquee || [];
-    const html = items
-      .map((text) => `<span class="marquee-item">${escapeHtml(text)}</span>`)
-      .join("");
-    // Duplicate twice for seamless infinite loop
-    $("marquee-track").innerHTML = html + html;
+  function updateGalleryView() {
+    const grid = $("photo-gallery");
+    const cards = Array.from(grid.querySelectorAll(".plate-card"));
+    const visibleCards = [];
+
+    cards.forEach((card) => {
+      const cat = card.getAttribute("data-category");
+      const show = state.category === "All" || cat === state.category;
+      card.hidden = !show;
+      if (show) {
+        visibleCards.push(card);
+        card.classList.add("is-visible");
+      }
+    });
+
+    const hasPortrait = visibleCards.some((c) => c.classList.contains("is-portrait"));
+    grid.classList.toggle("view-exhibition", state.view === "exhibition");
+    grid.classList.toggle("view-contact", state.view === "contact");
+    grid.classList.toggle("is-single-plate", visibleCards.length === 1);
+    grid.classList.toggle("is-landscape-only", visibleCards.length > 1 && !hasPortrait);
   }
 
-  // =========================================================================
-  // 3. Museum Photography Archive
-  // =========================================================================
-  function renderFilters() {
-    const categories = ["All", ...data.photoCategories];
-    const bar = $("filter-bar");
-
-    bar.innerHTML = categories
-      .map((cat) => {
-        const count =
-          cat === "All"
-            ? data.photos.length
-            : data.photos.filter((p) => p.category === cat).length;
-        const active = state.category === cat ? "is-active" : "";
-        return `
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${state.category === cat}"
-            class="filter-pill ${active}"
-            data-category="${escapeHtml(cat)}"
-          >
-            <span>${escapeHtml(cat)}</span>
-            <span class="filter-count">${String(count).padStart(2, "0")}</span>
-          </button>
-        `;
-      })
-      .join("");
-
-    bar.querySelectorAll(".filter-pill").forEach((btn) => {
+  function initGallery() {
+    // Update filter buttons in place — never destroys the clicked node, so keyboard focus stays put
+    const filterButtons = document.querySelectorAll("#filter-bar .filter-pill");
+    filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.category = btn.getAttribute("data-category");
-        renderFilters();
-        renderGallery();
+        filterButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        updateGalleryView();
       });
     });
-  }
 
-  function renderGallery() {
-    const grid = $("photo-gallery");
-    state.filteredPhotos =
-      state.category === "All"
-        ? [...data.photos]
-        : data.photos.filter((p) => p.category === state.category);
-
-    // Apply bespoke layout class based on active view and filtered set
-    const classes = ["gallery-grid", state.view === "exhibition" ? "view-exhibition" : "view-contact"];
-    if (state.view === "exhibition") {
-      if (state.category === "All" && state.filteredPhotos.length === 5) {
-        classes.push("is-all-layout");
-      } else if (state.filteredPhotos.length === 1) {
-        classes.push("is-filtered-single");
-      } else {
-        classes.push("is-filtered-multi");
-      }
-    }
-    grid.className = classes.join(" ");
-
-    grid.innerHTML = state.filteredPhotos
-      .map((photo, idx) => {
-        const portraitClass = photo.aspect === "portrait" ? "is-portrait" : "";
-        return `
-          <button
-            type="button"
-            class="plate-card reveal is-visible ${portraitClass}"
-            data-slot="${idx}"
-            data-index="${idx}"
-            aria-label="Inspect Plate ${escapeHtml(photo.plate)}: ${escapeHtml(photo.title)}"
-          >
-            <div class="plate-media">
-              <img
-                src="${escapeHtml(photo.src)}"
-                alt="${escapeHtml(photo.title)} — ${escapeHtml(photo.subtitle)}"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="plate-badge">PLATE ${escapeHtml(photo.plate)}</span>
-              <span class="plate-expand-hint">INSPECT FULL RES ↗</span>
-            </div>
-
-            <div class="plate-footer">
-              <div class="plate-footer-top">
-                <h3 class="plate-title">${escapeHtml(photo.title)}</h3>
-                <span class="plate-cat">${escapeHtml(photo.category)}</span>
-              </div>
-              <p class="plate-sub">${escapeHtml(photo.subtitle)}</p>
-              <div class="plate-exif">
-                <span>${escapeHtml(photo.camera)} · ${escapeHtml(photo.focal)} · ${escapeHtml(photo.aperture)} · ${escapeHtml(photo.shutter)}</span>
-                <span>${escapeHtml(photo.resolution)}</span>
-              </div>
-            </div>
-          </button>
-        `;
-      })
-      .join("");
-
-    grid.querySelectorAll(".plate-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        const idx = Number(card.getAttribute("data-index"));
-        openLightbox(state.filteredPhotos, idx);
-      });
-    });
-  }
-
-  function initViewSwitch() {
-    document.querySelectorAll(".seg-btn").forEach((btn) => {
+    const viewButtons = document.querySelectorAll(".seg-btn");
+    viewButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.view = btn.getAttribute("data-view");
-        document.querySelectorAll(".seg-btn").forEach((b) => {
-          b.classList.toggle("is-active", b === btn);
+        viewButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
         });
-        renderGallery();
+        updateGalleryView();
       });
     });
+
+    // Enhance stretched <a> plate links to open the native <dialog> lightbox
+    document.querySelectorAll(".plate-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        // Respect middle-click / Ctrl+click / Cmd+click to open raw original directly
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        const id = link.getAttribute("data-photo-id");
+        const activeList =
+          state.category === "All"
+            ? data.photos
+            : data.photos.filter((p) => p.category === state.category);
+        const idx = activeList.findIndex((p) => p.id === id);
+        openLightbox(activeList, idx >= 0 ? idx : 0, link);
+      });
+    });
+
+    updateGalleryView();
   }
 
   // =========================================================================
-  // 4. Fullscreen Cinema Lightbox with 1:1 Pixel Inspection Zoom
+  // 4. Native <dialog> Lightbox with True 1:1 Native Resolution Scrollable Zoom
   // =========================================================================
-  function openLightbox(list, index) {
+  function getPreviewSrc(photo) {
+    // Use crisp high-res WebP derivative for instant lightbox open; swap to original JPEG on 1:1 inspect
+    const largest = photo.widths[photo.widths.length - 1];
+    return `${photo.variantBase}-${largest}.webp`;
+  }
+
+  function openLightbox(list, index, triggerEl) {
     if (!list || !list.length) return;
     state.lbList = list;
     state.lbIndex = index;
+    state.lbTriggerEl = triggerEl || document.activeElement;
+
     setLightboxZoom(false);
     renderLightboxFrame();
 
-    const lb = $("lightbox");
-    lb.hidden = false;
+    const dialog = $("lightbox");
+    if (!dialog.open) {
+      dialog.showModal();
+    }
     document.body.style.overflow = "hidden";
     $("lb-close").focus();
   }
 
   function closeLightbox() {
+    const dialog = $("lightbox");
     setLightboxZoom(false);
-    $("lightbox").hidden = true;
+    if (dialog.open) {
+      dialog.close();
+    }
+  }
+
+  function onDialogClosed() {
     document.body.style.overflow = "";
     state.lbIndex = -1;
+    // Restore focus cleanly to the card/button that opened the lightbox
+    if (state.lbTriggerEl && typeof state.lbTriggerEl.focus === "function") {
+      state.lbTriggerEl.focus();
+    }
+    state.lbTriggerEl = null;
   }
 
   function stepLightbox(delta) {
@@ -309,12 +345,13 @@
     if (!p) return;
 
     const img = $("lb-img");
-    img.src = p.src;
+    img.src = getPreviewSrc(p);
     img.alt = `${p.title} — ${p.subtitle}`;
-    img.style.transformOrigin = "50% 50%";
+    img.dataset.originalSrc = p.src;
 
     $("lb-plate").textContent = `PLATE ${p.plate}`;
     $("lb-counter").textContent = `${state.lbIndex + 1} / ${state.lbList.length}`;
+    $("lb-zoom-status").textContent = "FIT";
     $("lb-raw-link").href = p.src;
 
     $("lb-title").textContent = p.title;
@@ -342,102 +379,163 @@
       .join("");
   }
 
-  function setLightboxZoom(zoomed, originX = 50, originY = 50) {
+  function centerScrollOnPoint(viewport, img, normX, normY) {
+    const targetX = img.naturalWidth * normX - viewport.clientWidth / 2;
+    const targetY = img.naturalHeight * normY - viewport.clientHeight / 2;
+    viewport.scrollTo({
+      left: Math.max(0, targetX),
+      top: Math.max(0, targetY),
+      behavior: "auto",
+    });
+  }
+
+  function setLightboxZoom(zoomed, normX = 0.5, normY = 0.5) {
     state.lbZoomed = zoomed;
     const viewport = $("lb-viewport");
     const img = $("lb-img");
     const btn = $("lb-zoom-btn");
+    const status = $("lb-zoom-status");
+    const photo = state.lbList[state.lbIndex];
 
-    if (zoomed && img.clientWidth > 0 && img.naturalWidth > 0) {
-      const nativeRatio = img.naturalWidth / img.clientWidth;
-      const zoomScale = Math.max(2.2, Math.min(4.2, nativeRatio));
-      viewport.style.setProperty("--zoom-scale", zoomScale.toFixed(2));
+    btn.setAttribute("aria-pressed", String(zoomed));
+    btn.textContent = zoomed ? "Fit to Screen" : "Inspect 1:1";
+
+    if (!zoomed) {
+      viewport.classList.remove("is-zoomed", "is-dragging");
+      viewport.scrollTo(0, 0);
+      status.textContent = "FIT";
+      return;
     }
 
-    viewport.classList.toggle("is-zoomed", zoomed);
-    btn.classList.toggle("is-active", zoomed);
-    btn.textContent = zoomed ? "Reset Zoom" : "Inspect 1:1";
-    img.style.transformOrigin = zoomed ? `${originX}% ${originY}%` : "50% 50%";
+    // Load the untouched original JPEG for true 1:1 native pixel inspection
+    const applyNativeScroll = () => {
+      if (!state.lbZoomed) return;
+      viewport.classList.add("is-zoomed");
+      status.textContent = `1:1 NATIVE (${img.naturalWidth} × ${img.naturalHeight})`;
+      requestAnimationFrame(() => centerScrollOnPoint(viewport, img, normX, normY));
+    };
+
+    if (photo && img.getAttribute("src") !== photo.src) {
+      status.textContent = "LOADING ORIGINAL…";
+      const onLoaded = () => {
+        img.removeEventListener("load", onLoaded);
+        applyNativeScroll();
+      };
+      img.addEventListener("load", onLoaded);
+      img.src = photo.src;
+    } else if (img.complete && img.naturalWidth > 0) {
+      applyNativeScroll();
+    }
   }
 
   function initLightbox() {
-    $("lb-close").addEventListener("click", closeLightbox);
-    $("lb-backdrop").addEventListener("click", closeLightbox);
-    $("lb-prev").addEventListener("click", () => stepLightbox(-1));
-    $("lb-next").addEventListener("click", () => stepLightbox(1));
-
-    $("lb-zoom-btn").addEventListener("click", () => {
-      setLightboxZoom(!state.lbZoomed);
-    });
-
+    const dialog = $("lightbox");
     const viewport = $("lb-viewport");
     const img = $("lb-img");
 
+    dialog.addEventListener("close", onDialogClosed);
+    // Close when clicking the <dialog> backdrop edge
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) closeLightbox();
+    });
+
+    $("lb-close").addEventListener("click", closeLightbox);
+    $("lb-prev").addEventListener("click", () => stepLightbox(-1));
+    $("lb-next").addEventListener("click", () => stepLightbox(1));
+    $("lb-zoom-btn").addEventListener("click", () => setLightboxZoom(!state.lbZoomed));
+
+    // Drag-to-pan on desktop mouse when zoomed (native touch & trackpad scroll work automatically!)
+    let isPointerDown = false;
+    let didDrag = false;
+    let startX = 0;
+    let startY = 0;
+    let startScrollLeft = 0;
+    let startScrollTop = 0;
+
+    viewport.addEventListener("mousedown", (e) => {
+      if (!state.lbZoomed || e.button !== 0) return;
+      isPointerDown = true;
+      didDrag = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startScrollLeft = viewport.scrollLeft;
+      startScrollTop = viewport.scrollTop;
+      viewport.classList.add("is-dragging");
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) didDrag = true;
+      viewport.scrollLeft = startScrollLeft - dx;
+      viewport.scrollTop = startScrollTop - dy;
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      viewport.classList.remove("is-dragging");
+    });
+
     viewport.addEventListener("click", (e) => {
-      const rect = img.getBoundingClientRect();
-      const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-      const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-      setLightboxZoom(!state.lbZoomed, x, y);
+      if (didDrag) {
+        didDrag = false;
+        return;
+      }
+      if (!state.lbZoomed) {
+        const rect = img.getBoundingClientRect();
+        const normX = rect.width > 0 ? Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) : 0.5;
+        const normY = rect.height > 0 ? Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) : 0.5;
+        setLightboxZoom(true, normX, normY);
+      } else {
+        setLightboxZoom(false);
+      }
     });
 
-    viewport.addEventListener("mousemove", (e) => {
-      if (!state.lbZoomed) return;
-      const rect = viewport.getBoundingClientRect();
-      const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-      const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-      img.style.transformOrigin = `${x}% ${y}%`;
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if ($("lightbox").hidden) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") stepLightbox(-1);
-      if (e.key === "ArrowRight") stepLightbox(1);
-      if (e.key === "z" || e.key === "Z") setLightboxZoom(!state.lbZoomed);
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" && !state.lbZoomed) {
+        e.preventDefault();
+        stepLightbox(-1);
+      } else if (e.key === "ArrowRight" && !state.lbZoomed) {
+        e.preventDefault();
+        stepLightbox(1);
+      } else if (e.key === "z" || e.key === "Z") {
+        e.preventDefault();
+        setLightboxZoom(!state.lbZoomed);
+      }
     });
   }
 
   // =========================================================================
-  // 5. Interests & Craft (with subtle cursor spotlight)
+  // 5. Chrome: Mobile Drawer, Spotlight Hover, Scroll Progress & Reveals
   // =========================================================================
-  function renderInterests() {
-    const grid = $("interests-grid");
-    grid.innerHTML = data.interests
-      .map((item, idx) => {
-        const highlights = (item.highlights || [])
-          .map((h) => `<li>${escapeHtml(h)}</li>`)
-          .join("");
-        const tags = (item.tags || [])
-          .map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`)
-          .join("");
+  function initChrome() {
+    // Mobile menu drawer with Escape close & label toggle
+    const menuBtn = $("mobile-menu-btn");
+    const mobileNav = $("mobile-nav");
 
-        return `
-          <article class="interest-card reveal">
-            <div class="interest-index">${escapeHtml(item.index)}</div>
-            <h3 class="interest-title">${escapeHtml(item.title)}</h3>
-            <p class="interest-summary">${escapeHtml(item.summary)}</p>
+    function setMobileMenu(open) {
+      mobileNav.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    }
 
-            <div class="interest-details" id="interest-detail-${idx}" hidden>
-              <div>${escapeHtml(item.details)}</div>
-              ${highlights ? `<ul class="interest-highlights">${highlights}</ul>` : ""}
-            </div>
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener("click", () => setMobileMenu(mobileNav.hidden));
+      mobileNav.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => setMobileMenu(false));
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !mobileNav.hidden) {
+          setMobileMenu(false);
+          menuBtn.focus();
+        }
+      });
+    }
 
-            <div class="interest-tags">${tags}</div>
-
-            <button
-              type="button"
-              class="interest-toggle"
-              aria-expanded="false"
-              aria-controls="interest-detail-${idx}"
-            >
-              Read Field Notes +
-            </button>
-          </article>
-        `;
-      })
-      .join("");
-
-    grid.querySelectorAll(".interest-card").forEach((card) => {
+    // Subtle pointer spotlight on interest cards
+    document.querySelectorAll(".interest-card").forEach((card) => {
       card.addEventListener("mousemove", (e) => {
         const rect = card.getBoundingClientRect();
         card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
@@ -445,95 +543,7 @@
       });
     });
 
-    grid.querySelectorAll(".interest-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const panel = $(btn.getAttribute("aria-controls"));
-        const isOpen = !panel.hidden;
-        panel.hidden = isOpen;
-        btn.setAttribute("aria-expanded", String(!isOpen));
-        btn.textContent = isOpen ? "Read Field Notes +" : "Close Notes −";
-      });
-    });
-  }
-
-  // =========================================================================
-  // 6. About & Studio Dossier
-  // =========================================================================
-  function renderAbout() {
-    $("about-eyebrow").textContent = data.about.eyebrow;
-    $("about-heading").textContent = data.about.heading;
-    $("about-paragraphs").innerHTML = data.about.paragraphs
-      .map((p) => `<p>${escapeHtml(p)}</p>`)
-      .join("");
-
-    $("dossier-title").textContent = data.about.dossierTitle;
-    $("dossier-stamp").textContent = data.about.dossierStamp;
-    $("dossier-list").innerHTML = data.about.dossier
-      .map(
-        (row) => `
-          <div class="dossier-row">
-            <dt>${escapeHtml(row.label)}</dt>
-            <dd>${escapeHtml(row.value)}</dd>
-          </div>
-        `
-      )
-      .join("");
-  }
-
-  // =========================================================================
-  // 7. Footer & Contact
-  // =========================================================================
-  function renderFooter() {
-    $("contact-eyebrow").textContent = data.contact.eyebrow;
-    $("contact-heading").textContent = data.contact.heading;
-    $("contact-subtext").textContent = data.contact.subtext;
-
-    const emailHtml = data.contact.email
-      ? `<a href="mailto:${escapeHtml(data.contact.email)}" class="btn-pill btn-pill-gold">Email Herman</a>`
-      : "";
-
-    const socialsHtml = (data.contact.socials || [])
-      .map(
-        (s) =>
-          `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-outline">${escapeHtml(s.label)} ↗</a>`
-      )
-      .join("");
-
-    $("contact-links").innerHTML = emailHtml + socialsHtml;
-
-    const year = new Date().getFullYear();
-    $("footer-copyright").textContent = `© ${year} ${data.brand.name}. ${data.brand.footerNote}`;
-  }
-
-  // =========================================================================
-  // 8. Theme Toggle, Scroll Effects, Mobile Menu & Reveal Observer
-  // =========================================================================
-  function initChrome() {
-    // Theme toggle
-    $("theme-toggle").addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme") || "dark";
-      const next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("herman-site-theme", next);
-    });
-
-    // Mobile drawer
-    const menuBtn = $("mobile-menu-btn");
-    const mobileNav = $("mobile-nav");
-    menuBtn.addEventListener("click", () => {
-      const open = mobileNav.hidden;
-      mobileNav.hidden = !open;
-      menuBtn.setAttribute("aria-expanded", String(open));
-    });
-
-    mobileNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        mobileNav.hidden = true;
-        menuBtn.setAttribute("aria-expanded", "false");
-      });
-    });
-
-    // Header glass + scroll progress bar
+    // Header scroll style & reading progress hairline
     const header = $("site-header");
     const progress = $("scroll-progress");
     function onScroll() {
@@ -546,7 +556,7 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    // IntersectionObserver scroll reveals
+    // Progressive scroll reveals
     const revealEls = document.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const io = new IntersectionObserver(
@@ -558,7 +568,7 @@
             }
           });
         },
-        { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+        { threshold: 0.1, rootMargin: "0px 0px -24px 0px" }
       );
       revealEls.forEach((el) => io.observe(el));
     } else {
@@ -566,15 +576,9 @@
     }
   }
 
-  // Boot everything
+  initTheme();
   initHero();
-  initMarquee();
-  renderFilters();
-  renderGallery();
-  initViewSwitch();
+  initGallery();
   initLightbox();
-  renderInterests();
-  renderAbout();
-  renderFooter();
   initChrome();
 })();

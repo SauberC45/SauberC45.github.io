@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Frame Not Found · Herman</title>
+  <meta name="robots" content="noindex" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0c'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23d8b878' stroke-width='1.5' stroke-opacity='0.75'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f5f3ef' font-family='Georgia,serif' font-size='32' font-weight='400'%3EH%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem("herman-site-theme"); } catch (e) {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    .not-found-main {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      text-align: center;
+    }
+    .not-found-card {
+      max-width: 520px;
+      padding: 48px 36px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    .not-found-code {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: clamp(64px, 12vw, 96px);
+      line-height: 1;
+      color: var(--gold);
+      font-weight: 400;
+    }
+    .not-found-text {
+      margin: 0 0 28px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="not-found-main">
+    <div class="not-found-card">
+      <p class="mono-eyebrow">Archive Error</p>
+      <h1 class="not-found-code">404</h1>
+      <p class="not-found-text">
+        This frame does not exist in Herman&apos;s archive, or the URL has moved.
+      </p>
+      <a href="/" class="btn-pill btn-pill-gold">Return to Archive</a>
+    </div>
+  </main>
+</body>
+</html>

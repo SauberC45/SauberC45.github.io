@@ -1,54 +1,43 @@
 /**
  * ============================================================================
- * HERMAN — PERSONAL WEBSITE & PHOTOGRAPHY ARCHIVE CONFIG
+ * HERMAN — PHOTOGRAPHY ARCHIVE & ATELIER METADATA
  * ============================================================================
- * Edit this file to customize your bio, interests, links, and photos.
+ * Structured catalogue consumed by `app.js` for the lightbox, hero reel,
+ * and `scripts/verify.mjs` integrity checks.
  *
- * Adding new uncompressed photos later:
- * 1. Drop your original .JPG / .PNG / .WEBP file into the `photos/` folder.
- * 2. Add a new object to the `photos` array below pointing `src` to it.
- * 3. Use any category from `photoCategories` (or add a new one there).
+ * Adding new photographs later:
+ * 1. Drop your original `.JPG` into `photos/` (strip camera serial/GPS EXIF
+ *    before publishing) and generate AVIF/WebP variants in `photos/variants/`.
+ * 2. Add the photo entry below AND its corresponding `<article>` in `index.html`
+ *    so the gallery works identically with or without JavaScript.
+ * 3. Run `node scripts/verify.mjs` to verify dimensions, variants, and privacy.
  */
 
 window.SITE_DATA = {
-  // 1. Identity & Branding
+  siteUrl: "https://sauberc45.github.io/",
+
   brand: {
     initials: "H",
     name: "Herman",
     wordmark: "HERMAN",
-    tagline: "Visual Archive · Automotive & Street Photography",
+    tagline: "Automotive & Street Photography, Hong Kong",
     location: "Hong Kong",
-    footerNote: "Uncompressed photographic archive. All rights reserved.",
+    footerNote: "Straight-out-of-camera Nikon Z 6 JPEGs · No extra re-compression.",
   },
 
-  // 2. Full-Bleed Editorial Hero
   hero: {
     eyebrow: "Selected Works · Nikon Z 6 Archive",
     headlineLine1: "Light, Lacquer",
     headlineItalic: "& Quiet Moments.",
     intro:
-      "I'm Herman — a photographer and builder documenting timeless coachwork, sculpted emblems, and atmospheric city streets in uncompromised full resolution.",
-    primaryCta: { label: "Enter Archive", href: "#archive" },
-    secondaryCta: { label: "Explore Interests", href: "#interests" },
-    // Slides cycled in the cinematic hero backdrop (matching IDs in `photos`)
+      "I'm Herman — a photographer and builder in Hong Kong documenting classic coachwork, sculpted emblems, and atmospheric city streets. Responsive previews keep browsing fast; every original JPEG is one click away.",
     featuredIds: ["ferrari-cavallino", "porsche-911", "fairlady-z-rear", "fairlady-z-front"],
   },
 
-  // 3. Marquee Ticker Items
-  marquee: [
-    "NIKON Z 6",
-    "CAR PHOTOGRAPHY",
-    "UNCOMPRESSED ORIGINALS",
-    "STUTTGART · MARANELLO · YOKOHAMA",
-    "HONG KONG STREETS",
-    "LIGHT & REFLECTION",
-  ],
-
-  // 4. Gallery Categories (Displayed in filter tabs alongside "All")
-  // Tip: You can add "Travel", "Everyday / Lifestyle", or "Portraits" here anytime!
   photoCategories: ["Car Photography", "Street"],
 
-  // 5. Photographs (100% Original Uncompressed Files)
+  // Photos — dimensions match upright display pixels (post EXIF orientation).
+  // Car plates are 1920×1080 Nikon Z 6 HD JPEGs; Street plate is full 24.3 MP (4024×6048).
   photos: [
     {
       id: "ferrari-cavallino",
@@ -58,17 +47,22 @@ window.SITE_DATA = {
       category: "Car Photography",
       location: "Hong Kong",
       date: "Dec 20, 2026",
+      isoDate: "2026-12-20",
       camera: "Nikon Z 6",
+      lens: "NIKKOR Z 24–70mm ƒ/4 S",
       focal: "70mm",
       aperture: "ƒ/4",
       shutter: "1/50s",
       iso: "ISO 125",
+      width: 1920,
+      height: 1080,
       resolution: "1920 × 1080",
       caption:
         "City towers melt across metallic Grigio lacquer as the chrome Prancing Horse catches the late-afternoon glare.",
       src: "photos/Z6I_0586.JPG",
+      variantBase: "photos/variants/Z6I_0586",
+      widths: [640, 1280, 1920],
       aspect: "landscape",
-      featuredSpan: "wide",
     },
     {
       id: "mody-road-eve",
@@ -78,17 +72,22 @@ window.SITE_DATA = {
       category: "Street",
       location: "Tsim Sha Tsui, Hong Kong",
       date: "Dec 24, 2026",
+      isoDate: "2026-12-24",
       camera: "Nikon Z 6",
+      lens: "NIKKOR Z 24–70mm ƒ/4 S",
       focal: "24mm",
       aperture: "ƒ/4",
       shutter: "1/100s",
       iso: "ISO 250",
+      width: 4024,
+      height: 6048,
       resolution: "4024 × 6048 · 24.3 MP",
       caption:
         "Suspended cobalt snowflakes drifting above a cascade of warm gold lights along Mody Road on Christmas Eve.",
       src: "photos/Z6I_0645.JPG",
+      variantBase: "photos/variants/Z6I_0645",
+      widths: [640, 1280, 1920, 2560],
       aspect: "portrait",
-      featuredSpan: "tall",
     },
     {
       id: "porsche-911",
@@ -98,17 +97,22 @@ window.SITE_DATA = {
       category: "Car Photography",
       location: "Hong Kong",
       date: "Dec 20, 2026",
+      isoDate: "2026-12-20",
       camera: "Nikon Z 6",
+      lens: "NIKKOR Z 24–70mm ƒ/4 S",
       focal: "70mm",
       aperture: "ƒ/8",
       shutter: "1/100s",
       iso: "ISO 200",
+      width: 1920,
+      height: 1080,
       resolution: "1920 × 1080",
       caption:
         "Pure air-cooled geometry — a gleaming chrome headlamp ring, crisp white bonnet, and the unmistakable Stuttgart crest.",
       src: "photos/Z6I_0463.JPG",
+      variantBase: "photos/variants/Z6I_0463",
+      widths: [640, 1280, 1920],
       aspect: "landscape",
-      featuredSpan: "standard",
     },
     {
       id: "fairlady-z-rear",
@@ -118,17 +122,22 @@ window.SITE_DATA = {
       category: "Car Photography",
       location: "Hong Kong",
       date: "Dec 20, 2026",
+      isoDate: "2026-12-20",
       camera: "Nikon Z 6",
+      lens: "NIKKOR Z 24–70mm ƒ/4 S",
       focal: "37mm",
       aperture: "ƒ/4",
       shutter: "1/100s",
       iso: "ISO 220",
+      width: 1920,
+      height: 1080,
       resolution: "1920 × 1080",
       caption:
         "Cursive chrome typography, gunmetal contours, and faceted crimson glass framed along a bold diagonal line.",
       src: "photos/Z6I_0525.JPG",
+      variantBase: "photos/variants/Z6I_0525",
+      widths: [640, 1280, 1920],
       aspect: "landscape",
-      featuredSpan: "standard",
     },
     {
       id: "fairlady-z-front",
@@ -138,94 +147,33 @@ window.SITE_DATA = {
       category: "Car Photography",
       location: "Hong Kong",
       date: "Dec 20, 2026",
+      isoDate: "2026-12-20",
       camera: "Nikon Z 6",
+      lens: "NIKKOR Z 24–70mm ƒ/4 S",
       focal: "70mm",
       aperture: "ƒ/4",
       shutter: "1/50s",
       iso: "ISO 180",
+      width: 1920,
+      height: 1080,
       resolution: "1920 × 1080",
       caption:
         "Burnt-orange 2/2 badging tucked behind darkened mesh, glass headlamp coves, and a whisper of classic red in the distance.",
       src: "photos/Z6I_0520.JPG",
+      variantBase: "photos/variants/Z6I_0520",
+      widths: [640, 1280, 1920],
       aspect: "landscape",
-      featuredSpan: "full",
     },
   ],
 
-  // 6. Interests & Passions
-  interests: [
-    {
-      index: "01",
-      title: "Car Photography & Automotive Culture",
-      summary:
-        "Drawn to timeless coachwork, sculpted badges, motorsport heritage, and how natural light traces curves in metallic paint.",
-      details:
-        "Instead of stepping back for a standard catalog angle, I love getting close to the craft — chrome headlamp bezels, cursive rear scripts, and reflections that tell you where a car lives.",
-      tags: ["Classic Coachwork", "Motorsport", "Detail Studies", "Nikon Z 6"],
-      highlights: [
-        "Focus: Air-cooled icons, Japanese legends, & Italian GTs",
-        "Approach: Tight framing, zero artificial compression, honest light",
-      ],
-    },
-    {
-      index: "02",
-      title: "Tech & Creative Projects",
-      summary:
-        "Designing refined digital spaces, tinkering with software, and blending visual sensibility with clean engineering.",
-      details:
-        "I appreciate tools and websites that feel intentional — fast, tactile, uncluttered, and built with the same attention to detail as a well-engineered machine.",
-      tags: ["Web Craft", "Interface Design", "Creative Tech", "Side Projects"],
-      highlights: [
-        "Current build: Curating this bespoke photographic archive",
-        "Obsessed with typography, subtle motion, and raw image fidelity",
-      ],
-    },
-    {
-      index: "03",
-      title: "Travel & Exploring",
-      summary:
-        "Wandering city streets from golden hour into midnight, discovering scenic drives, and documenting places with character.",
-      details:
-        "The best shots rarely happen on a strict schedule. Carrying a camera through unfamiliar alleys, harbor fronts, and weekend meets always turns up something unexpected.",
-      tags: ["Night Streets", "Coastal Drives", "Urban Walks", "Field Notes"],
-      highlights: [
-        "Favorite hours: Late golden hour & neon-lit evenings",
-        "Always chasing atmosphere over postcards",
-      ],
-    },
-  ],
-
-  // 7. About & Atelier Dossier
-  about: {
-    eyebrow: "03 — The Atelier",
-    heading: "Built with patience, framed with intent.",
-    paragraphs: [
-      "I'm Herman — a hobbyist photographer and creative technologist drawn to automotive design, crisp optics, and atmospheric street light. Every photograph in this archive is presented without extra compression so textures, paint flake, and shadows stay exactly as captured.",
-      "This site serves as both a living gallery and a quiet journal of my interests. As I shoot new rolls and build new projects, they'll find a home right here.",
-    ],
-    dossierTitle: "Studio Dossier",
-    dossierStamp: "REV · DEC 2026",
-    dossier: [
-      { label: "Photographer", value: "Herman" },
-      { label: "Based in", value: "Hong Kong" },
-      { label: "Camera Body", value: "Nikon Z 6" },
-      { label: "Optics", value: "24–70mm ƒ/4" },
-      { label: "Subjects", value: "Cars · Night Streets" },
-      { label: "Fidelity", value: "Original Uncompressed JPG" },
-    ],
-  },
-
-  // 8. Contact & Social Links
+  // Contact links — only real, verified destinations are published.
+  // Add your email or social profiles here once ready (and mirror in index.html):
+  //   email: "you@domain.com",
+  //   { label: "Instagram", href: "https://instagram.com/your-handle" },
   contact: {
-    eyebrow: "04 — Correspondence",
-    heading: "Let's talk cars, cameras, or ideas.",
-    subtext:
-      "Always glad to connect with fellow enthusiasts, photographers, and builders.",
-    email: "hello@example.com", // Replace with your email anytime
     socials: [
       { label: "GitHub", href: "https://github.com/SauberC45" },
-      { label: "Instagram", href: "https://instagram.com/your-username" },
-      { label: "X / Twitter", href: "https://x.com/your-username" },
+      { label: "Source Archive", href: "https://github.com/SauberC45/SauberC45.github.io" },
     ],
   },
 };

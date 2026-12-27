@@ -1,0 +1,22 @@
+{
+  "name": "Herman — Automotive & Street Photography, Hong Kong",
+  "short_name": "Herman",
+  "description": "Personal website and Nikon Z 6 automotive & street photography archive in Hong Kong.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
+  "icons": [
+    {
+      "src": "og/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "og/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
